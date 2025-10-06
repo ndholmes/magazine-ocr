@@ -431,14 +431,40 @@ def main(args, cmdstr):
     
     inputDir = os.path.dirname(args['inputDir'])
     sortedFiles = getSortedFiles(args['inputDir'], args['fileSpec'], args['sort'])
+
+    for i in range(0,4):
+        coverPath = os.path.normpath("%s/_cover%d.jpg" % (args['inputDir'], i+1))
+        if coverPath in sortedFiles:
+            print("Found Cover %d" % (i+1))
+            sortedFiles.remove(coverPath)
+
     if (debugLvl > 1):
         for fileNum,fileName in enumerate(sortedFiles):
-            print("  File %04d : [%s]" % (fileNum, os.path.basename(fileName)))
+            print("  File %04d : [%s] (%s)" % (fileNum, os.path.basename(fileName), fileName))
 
     ##############################
     #   Step 2 - Create page list and mapping between source files and individual page pieces
 
     pageMap = buildPageMap(sortedFiles, args['split'], args['frontPageTransforms'], args['backPageTransforms'], args['allPageTransforms'])
+    
+    for i in range(0,4):
+        coverPath = "%s/_cover%d.jpg" % (args['inputDir'], i+1)
+        frontTransforms = "" if args['frontPageTransforms'] is None else args['frontPageTransforms']
+        backTransforms = "" if args['backPageTransforms'] is None else args['backPageTransforms']
+        allTransforms = "" if args['allPageTransforms'] is None else args['allPageTransforms']
+
+        if os.path.exists(coverPath):
+            if i % 2 == 0:
+                # This is a front page scan
+                coverTransforms = frontTransforms + allTransforms
+            else:
+                # This is a back page scan
+                coverTransforms = backTransforms + allTransforms
+            if i<2:  # start
+                pageMap.insert(i, {'srcFile':coverPath, 'transforms':coverTransforms, 'srcHalf':'all' })
+            else:    # end
+                pageMap.append({'srcFile':coverPath, 'transforms':coverTransforms, 'srcHalf':'all' })
+
     if (debugLvl > 1):
         for pageNum,pageData in enumerate(pageMap):
             print("  Page %04d : [%s:%s]" % (pageNum, os.path.basename(pageData['srcFile']), pageData['srcHalf']))
