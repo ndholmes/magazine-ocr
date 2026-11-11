@@ -210,10 +210,10 @@ def buildPageMap(files, splitAlgorithm, frontTransforms, backTransforms, allTran
     return pageMap
 
 def imageTransform(debugLvl, fname, srcImg, transformCmds):
-    rotateRegex = re.compile('r(?P<degrees>[0-9]+)(?P<remaining>.*)')
-    cropRegex = re.compile('c(?P<x_size>[0-9]+)x(?P<y_size>[0-9]+)\+(?P<x_offset>[0-9]+)\+(?P<y_offset>[0-9]+)(?P<remaining>.*)')
-    resizeAbsoluteRegex = re.compile('s(?P<x_size>[0-9]+)x(?P<y_size>[0-9]+)(?P<remaining>.*)')
-    resizePercentRegex = re.compile('s(?P<percent>[0-9]+)%(?P<remaining>.*)')
+    rotateRegex = re.compile(r'r(?P<degrees>[0-9]+)(?P<remaining>.*)')
+    cropRegex = re.compile(r'c(?P<x_size>[0-9]+)x(?P<y_size>[0-9]+)\+(?P<x_offset>[0-9]+)\+(?P<y_offset>[0-9]+)(?P<remaining>.*)')
+    resizeAbsoluteRegex = re.compile(r's(?P<x_size>[0-9]+)x(?P<y_size>[0-9]+)(?P<remaining>.*)')
+    resizePercentRegex = re.compile(r's(?P<percent>[0-9]+)%(?P<remaining>.*)')
     
     if transformCmds is None or 0 == len(transformCmds):
         return srcImg
