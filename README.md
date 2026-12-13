@@ -18,28 +18,49 @@ First step?  Obviously clone this repo somewhere.  Guessing you probably already
 
 ## Tesseract
 
-You're also going to want the latest-ish version of tesseract.  I'm currently on 5.3.1
+You're also going to want the latest-ish version of tesseract.
 
+**Linux:**
 ```
 sudo add-apt-repository ppa:alex-p/tesseract-ocr5
 sudo apt install tesseract-ocr
 ```
 
-## Python 3.11
+**Windows:**
 
-I highly recommend running this in a venv, and you're really probably going to want python 3.11 or better for performance reasons.  Also that's what I've tested with.  It probably will run under other versions, but you're kind of on your own there.  This is all going to assume you're running Ubuntu or some other Debian-based distro.
+Just go get the latest Windows build from UB Mannheim [at this link](https://github.com/UB-Mannheim/tesseract/wiki).  I've tested on 5.5.3.
+
+
+## Python
+
+**Linux:**
+
+I highly recommend running this in a venv, and you're really probably going to want python 3.14 or better for performance reasons.  Also that's what I've tested with.  It probably will run under other versions, but you're kind of on your own there.  This is all going to assume you're running Ubuntu or some other Debian-based distro, because that's how my environment is set up.  If you don't, you're kind of on your own.
+
+If you're on some release that doesn't have 3.11 or later, go get something modern from the Deadsnakes PPA.
 
 ```
 sudo add-apt-repository ppa:deadsnakes/ppa
 sudo apt update
-sudo apt install python3.11 python3.11-venv
+sudo apt install python3.14 python3.14-venv
 ```
 
 Now, set up that venv and activate it.  I build mine in the same directory as I check out the magazine-ocr project, so it's magazine-ocr/ocr-venv/...
 
 ```
-python3.11 -m venv ocr-venv
+python3.14 -m venv ocr-venv
 source ocr-venv/bin/activate
+```
+
+**Windows:**
+
+Just go install Python from the Microsoft store using the official [Python Install Manager](https://apps.microsoft.com/detail/9nq7512cxl7t?hl=en-US&gl=US).  It's free.
+
+Now, set up that venv and activate it.  I build mine in the same directory as I check out the magazine-ocr project, so it's magazine-ocr/ocr-venv/...
+
+```
+python -m venv ocr-venv
+ocr-venv\Scripts\activate
 ```
 
 ## Additional Python Packages
@@ -48,6 +69,13 @@ Now that you've activated your venv (right?!?), we need to install some dependen
 ```
 python -m pip install -r requirements.txt
 ```
+
+## Ghostscript
+
+On Windows, you'll also need a recent build of Ghostscript.  I presume Linux probably needs ti as well, but it seems to usually be installed by default or as a dependency for something else. 
+
+For Windows, go get it from [this link](https://ghostscript.com/releases/gsdnld.html).
+
 # Actually Running It
 
 

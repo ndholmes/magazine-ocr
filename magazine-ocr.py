@@ -13,16 +13,18 @@ import ocrmypdf
 import shutil
 
 def getSortedFiles(inputDir, fileSpec, sortAlgorithm):
-    inputDir = os.path.dirname(inputDir)
-
+    inputDir = os.path.normpath(inputDir)
 
     files = []
     if fileSpec is None:
-        for fs in [ '*.jpg', '*.JPG', '*.png', '*.PNG', '*.tif', '*.TIF' ]:
-            files += glob.glob("%s/%s" % (inputDir, fs))
+        valid_exts = {'.jpg', '.png', '.tif'}
+        for entry in os.listdir(inputDir):
+            full_path = os.path.normpath(os.path.join(inputDir, entry))
+            if os.path.isfile(full_path) and os.path.splitext(entry)[1].lower() in valid_exts:
+                files.append(full_path)
     else:
-        files += glob.glob("%s/%s" % (inputDir, fileSpec))
-
+        files += [os.path.normpath(f) for f in glob.glob(os.path.join(inputDir, fileSpec))]
+    
     if sortAlgorithm == 'name':
         files = sorted(files)
     elif sortAlgorithm == 'date':
@@ -387,7 +389,7 @@ def ocrPDF(debugLvl, nonOcrPdfFilename, ocrPdfFilename, maxProcs = None):
     if maxProcs is None:
         maxProcs = os.cpu_count()
 
-    ocrmypdf.ocr(nonOcrPdfFilename, ocrPdfFilename, output_type='pdfa', pdfa_image_compression='jpeg', jobs=maxProcs, jpg_quality=80, deskew=False)
+    ocrmypdf.ocr(nonOcrPdfFilename, ocrPdfFilename, output_type='pdfa', pdfa_image_compression='jpeg', jobs=maxProcs, jpeg_quality=80, deskew=False)
 
     print("[OCR] Done")
     return ocrPdfFilename
@@ -429,11 +431,11 @@ def main(args, cmdstr):
     ##############################
     #   Step 1 - Create sorted list of scanned input files from inputDir
     
-    inputDir = os.path.dirname(args['inputDir'])
+    inputDir = os.path.normpath(args['inputDir'])
     sortedFiles = getSortedFiles(args['inputDir'], args['fileSpec'], args['sort'])
 
     for i in range(0,4):
-        coverPath = os.path.normpath("%s/_cover%d.jpg" % (args['inputDir'], i+1))
+        coverPath = os.path.join(inputDir, "_cover%d.jpg" % (i+1))
         if coverPath in sortedFiles:
             print("Found Cover %d" % (i+1))
             sortedFiles.remove(coverPath)
@@ -448,7 +450,7 @@ def main(args, cmdstr):
     pageMap = buildPageMap(sortedFiles, args['split'], args['frontPageTransforms'], args['backPageTransforms'], args['allPageTransforms'])
     
     for i in range(0,4):
-        coverPath = "%s/_cover%d.jpg" % (args['inputDir'], i+1)
+        coverPath = os.path.join(inputDir, "_cover%d.jpg" % (i+1))
         frontTransforms = "" if args['frontPageTransforms'] is None else args['frontPageTransforms']
         backTransforms = "" if args['backPageTransforms'] is None else args['backPageTransforms']
         allTransforms = "" if args['allPageTransforms'] is None else args['allPageTransforms']
